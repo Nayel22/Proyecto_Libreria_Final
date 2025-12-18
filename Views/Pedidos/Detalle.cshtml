@@ -1,0 +1,232 @@
+﻿@{
+    ViewData["Title"] = "Detalle del Pedido";
+    
+    string GetEstadoBadgeClass(string estado)
+    {
+        return estado switch
+        {
+            "En Proceso" => "bg-info",
+            "Enviado" => "bg-warning text-dark",
+            "Entregado" => "bg-success",
+            "Cancelado" => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+
+    int GetProgreso(string estado)
+    {
+        return estado switch
+        {
+            "En Proceso" => 33,
+            "Enviado" => 66,
+            "Entregado" => 100,
+            "Cancelado" => 0,
+            _ => 0
+        };
+    }
+
+    string GetProgresoColorClass(string estado)
+    {
+        return estado switch
+        {
+            "Cancelado" => "bg-danger",
+            "Entregado" => "bg-success",
+            _ => "bg-info"
+        };
+    }
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-receipt"></i> Detalle del Pedido</h2>
+        <a href="@Url.Action("MisPedidos")" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Volver a Mis Pedidos
+        </a>
+    </div>
+
+    @if (ViewBag.Pedido != null)
+    {
+        <!-- Información del Pedido -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle"></i> Información del Pedido #@ViewBag.Pedido.PedidoID
+                    </h5>
+                    <span class="badge @(GetEstadoBadgeClass(ViewBag.Pedido.Estado)) fs-6">
+                        @ViewBag.Pedido.Estado
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-primary"><i class="fas fa-calendar"></i> Información General</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Fecha:</strong></td>
+                                <td>@ViewBag.Pedido.FechaPedido.ToString("dd/MM/yyyy HH:mm")</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Estado:</strong></td>
+                                <td>
+                                    <span class="badge @(GetEstadoBadgeClass(ViewBag.Pedido.Estado))">
+                                        @ViewBag.Pedido.Estado
+                                    </span>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-primary"><i class="fas fa-user"></i> Información del Cliente</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Nombre:</strong></td>
+                                <td>@ViewBag.Pedido.Cliente</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email:</strong></td>
+                                <td>@ViewBag.Pedido.Email</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Teléfono:</strong></td>
+                                <td>@ViewBag.Pedido.Telefono</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <hr>
+                <h6 class="text-primary"><i class="fas fa-map-marker-alt"></i> Dirección de Envío</h6>
+                <p class="text-muted ms-3">@ViewBag.Pedido.DireccionEnvio</p>
+            </div>
+        </div>
+
+        <!-- Estado del Pedido -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h6 class="mb-3"><i class="fas fa-shipping-fast"></i> Estado del Envío</h6>
+                <div class="progress" style="height: 30px;">
+                    @{
+                        var progreso = GetProgreso(ViewBag.Pedido.Estado);
+                        var colorClass = GetProgresoColorClass(ViewBag.Pedido.Estado);
+                    }
+                    <div class="progress-bar @colorClass" 
+                         role="progressbar" 
+                         style="width: @progreso%" 
+                         aria-valuenow="@progreso" 
+                         aria-valuemin="0" 
+                         aria-valuemax="100">
+                        @progreso%
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mt-3">
+                    <small class="@(ViewBag.Pedido.Estado == "En Proceso" || ViewBag.Pedido.Estado == "Enviado" || ViewBag.Pedido.Estado == "Entregado" ? "text-success fw-bold" : "")">
+                        <i class="fas fa-check-circle"></i> En Proceso
+                    </small>
+                    <small class="@(ViewBag.Pedido.Estado == "Enviado" || ViewBag.Pedido.Estado == "Entregado" ? "text-success fw-bold" : "")">
+                        <i class="fas fa-truck"></i> Enviado
+                    </small>
+                    <small class="@(ViewBag.Pedido.Estado == "Entregado" ? "text-success fw-bold" : "")">
+                        <i class="fas fa-home"></i> Entregado
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detalles del Pedido -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-list"></i> Artículos del Pedido
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Libro</th>
+                                <th>Autor</th>
+                                <th class="text-center">Cantidad</th>
+                                <th class="text-end">Precio Unit.</th>
+                                <th class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var detalle in ViewBag.Detalles)
+                            {
+                                <tr>
+                                    <td><strong>@detalle.Titulo</strong></td>
+                                    <td>@detalle.Autor</td>
+                                    <td class="text-center">@detalle.Cantidad</td>
+                                    <td class="text-end">₡@detalle.PrecioUnitario.ToString("N2")</td>
+                                    <td class="text-end"><strong>₡@detalle.Subtotal.ToString("N2")</strong></td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <td colspan="4" class="text-end"><h5>Total:</h5></td>
+                                <td class="text-end">
+                                    <h4 class="text-primary">₡@ViewBag.Pedido.Total.ToString("N2")</h4>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información Adicional -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h6><i class="fas fa-info-circle"></i> Información Importante</h6>
+                <ul class="mb-0">
+                    @if (ViewBag.Pedido.Estado == "En Proceso")
+                    {
+                        <li>Su pedido está siendo preparado para el envío</li>
+                        <li>Recibirá una notificación cuando sea enviado</li>
+                    }
+                    else if (ViewBag.Pedido.Estado == "Enviado")
+                    {
+                        <li>Su pedido está en camino</li>
+                        <li>Tiempo estimado de entrega: 2-3 días hábiles</li>
+                    }
+                    else if (ViewBag.Pedido.Estado == "Entregado")
+                    {
+                        <li><strong>¡Su pedido ha sido entregado exitosamente!</strong></li>
+                        <li>Gracias por su compra</li>
+                    }
+                    else if (ViewBag.Pedido.Estado == "Cancelado")
+                    {
+                        <li>Este pedido ha sido cancelado</li>
+                        <li>Si tiene preguntas, contáctenos</li>
+                    }
+                    <li>Para cualquier consulta, contáctenos al: <strong>2222-2222</strong></li>
+                    <li>Email: <strong>soporte@libreria.com</strong></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="text-center mb-5">
+            <a href="@Url.Action("MisPedidos")" class="btn btn-secondary me-2">
+                <i class="fas fa-arrow-left"></i> Volver a Mis Pedidos
+            </a>
+            <a href="@Url.Action("Index", "Libros")" class="btn btn-primary">
+                <i class="fas fa-shopping-cart"></i> Seguir Comprando
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            No se encontró información del pedido.
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+}

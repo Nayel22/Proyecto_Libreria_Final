@@ -1,0 +1,114 @@
+﻿@model List<Proyecto_Libreria_Final.Models.Bitacora>
+
+@{
+    ViewData["Title"] = "Registro de Bitácora";
+}
+
+<h2>Registro de Bitácora</h2>
+
+<form method="get" class="mb-3" id="formFiltro">
+
+    <div class="row">
+        <div class="col-md-3">
+            <label>Usuario ID</label>
+            <input type="number"
+                   name="usuarioId"
+                   value="@Context.Request.Query["usuarioId"]"
+                   class="form-control"
+                   placeholder="Ingrese ID" />
+        </div>
+
+        <div class="col-md-3">
+            <label>Fecha Inicio</label>
+            <input type="date"
+                   name="fechaInicio"
+                   value="@Context.Request.Query["fechaInicio"]"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-3">
+            <label>Fecha Fin</label>
+            <input type="date"
+                   name="fechaFin"
+                   value="@Context.Request.Query["fechaFin"]"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-3">
+            <label>Top registros</label>
+            <input type="number"
+                   name="top"
+                   value="@(Context.Request.Query["top"].ToString() == "" ? "100" : Context.Request.Query["top"])"
+                   class="form-control"
+                   min="1" />
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3">Filtrar</button>
+    <a href="@Url.Action("Index")" class="btn btn-secondary mt-3">Limpiar Filtros</a>
+
+</form>
+
+@if (Model != null && Model.Count > 0)
+{
+    <div class="alert alert-info">
+        Se encontraron <strong>@Model.Count</strong> registros.
+    </div>
+
+    <table class="table table-bordered table-striped mt-4">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Usuario</th>
+                <th>Acción</th>
+                <th>Descripción</th>
+                <th>Tabla</th>
+                <th>Éxito</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.BitacoraID</td>
+                    <td>@item.FechaAccion.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                    <td>@item.UsuarioNombre</td>
+                    <td>@item.Accion</td>
+                    <td>@item.Descripcion</td>
+                    <td>@item.Tabla</td>
+                    <td>
+                        @if (item.Exitoso)
+                        {
+                            <span class="badge bg-success">✔</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">✖</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-warning mt-3">
+        No se encontraron registros con los filtros aplicados.
+    </div>
+}
+
+@section Scripts {
+    <script>
+        // Debug: ver qué valores se están enviando
+        $('#formFiltro').on('submit', function(e) {
+            console.log('Valores del formulario:');
+            console.log('Usuario ID:', $('input[name="usuarioId"]').val());
+            console.log('Fecha Inicio:', $('input[name="fechaInicio"]').val());
+            console.log('Fecha Fin:', $('input[name="fechaFin"]').val());
+            console.log('Top:', $('input[name="top"]').val());
+        });
+    </script>
+}

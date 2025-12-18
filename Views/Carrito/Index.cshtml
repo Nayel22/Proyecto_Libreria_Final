@@ -1,0 +1,202 @@
+﻿@{
+    ViewData["Title"] = "Mi Carrito de Compras";
+}
+
+<h2 class="mb-4">
+    <i class="fas fa-shopping-cart"></i> Mi Carrito de Compras
+</h2>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Mensaje"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (Model != null && Model.Count > 0)
+{
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="text-center">Portada</th>   @* NUEVA COLUMNA *@
+                            <th>Libro</th>
+                            <th>Autor</th>
+                            <th class="text-center">Precio Unitario</th>
+                            <th class="text-center" style="width: 150px;">Cantidad</th>
+                            <th class="text-end">Subtotal</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr id="fila-@item.CarritoID">
+                                <td class="text-center">
+                                    <!-- MINIATURA DE LA PORTADA -->
+                                    <img src="~/Imagenes/@item.Imagen"
+                                         alt="@item.Titulo"
+                                         class="libro-thumb" />
+                                </td>
+                                <td>
+                                    <strong>@item.Titulo</strong>
+                                </td>
+                                <td>@item.Autor</td>
+                                <td class="text-center">₡@item.Precio.ToString("N2")</td>
+                                <td class="text-center">
+                                    <div class="input-group input-group-sm">
+                                        <button class="btn btn-outline-secondary btn-cantidad"
+                                                type="button"
+                                                data-carrito-id="@item.CarritoID"
+                                                data-accion="restar">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <input type="number"
+                                               class="form-control text-center cantidad-input"
+                                               id="cantidad-@item.CarritoID"
+                                               value="@item.Cantidad"
+                                               min="1"
+                                               data-carrito-id="@item.CarritoID"
+                                               data-precio="@item.Precio">
+                                        <button class="btn btn-outline-secondary btn-cantidad"
+                                                type="button"
+                                                data-carrito-id="@item.CarritoID"
+                                                data-accion="sumar">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    <strong id="subtotal-@item.CarritoID">
+                                        ₡@item.Subtotal.ToString("N2")
+                                    </strong>
+                                </td>
+                                <td class="text-center">
+                                    <a href="@Url.Action("Eliminar", new { carritoId = item.CarritoID })"
+                                       class="btn btn-sm btn-danger"
+                                       onclick="return confirm('¿Está seguro de eliminar este producto del carrito?')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-light">
+                            <td colspan="5" class="text-end"><strong>Total:</strong></td>
+                            <td class="text-end">
+                                <h4 id="total-general">₡@ViewBag.Total.ToString("N2")</h4>
+                            </td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <div>
+                    <a href="@Url.Action("Index", "Libros")" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Seguir Comprando
+                    </a>
+                    <a href="@Url.Action("Vaciar")"
+                       class="btn btn-outline-danger ms-2"
+                       onclick="return confirm('¿Está seguro de vaciar el carrito?')">
+                        <i class="fas fa-trash-alt"></i> Vaciar Carrito
+                    </a>
+                </div>
+                <a href="@Url.Action("FinalizarCompra")" class="btn btn-success btn-lg">
+                    <i class="fas fa-check"></i> Finalizar Compra
+                </a>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info text-center py-5">
+        <i class="fas fa-shopping-cart fa-3x mb-3"></i>
+        <h4>Tu carrito está vacío</h4>
+        <p>¡Agrega algunos libros para comenzar tu compra!</p>
+        <a href="@Url.Action("Index", "Libros")" class="btn btn-primary mt-3">
+            <i class="fas fa-book"></i> Ver Catálogo de Libros
+        </a>
+    </div>
+}
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <script>
+        $(document).ready(function() {
+            // Función para actualizar cantidad en el servidor
+            function actualizarCantidad(carritoId, cantidad) {
+                $.ajax({
+                    url: '@Url.Action("ActualizarCantidad")',
+                    type: 'POST',
+                    data: {
+                        carritoId: carritoId,
+                        cantidad: cantidad
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            // Actualizar subtotal del item
+                            $('#subtotal-' + carritoId).text('₡' + response.subtotal.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,'));
+
+                            // Actualizar total general
+                            $('#total-general').text('₡' + response.total.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,'));
+
+                            // Actualizar contador del carrito en el navbar
+                            if (typeof actualizarContadorCarrito === 'function') {
+                                actualizarContadorCarrito();
+                            }
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('Error al actualizar la cantidad');
+                    }
+                });
+            }
+
+            // Botones de +/-
+            $('.btn-cantidad').click(function() {
+                var carritoId = $(this).data('carrito-id');
+                var accion = $(this).data('accion');
+                var input = $('#cantidad-' + carritoId);
+                var cantidadActual = parseInt(input.val());
+
+                if (accion === 'sumar') {
+                    input.val(cantidadActual + 1);
+                } else if (accion === 'restar' && cantidadActual > 1) {
+                    input.val(cantidadActual - 1);
+                }
+
+                actualizarCantidad(carritoId, parseInt(input.val()));
+            });
+
+            // Cambio manual en el input
+            $('.cantidad-input').change(function() {
+                var carritoId = $(this).data('carrito-id');
+                var cantidad = parseInt($(this).val());
+
+                if (cantidad < 1) {
+                    $(this).val(1);
+                    cantidad = 1;
+                }
+
+                actualizarCantidad(carritoId, cantidad);
+            });
+        });
+    </script>
+}

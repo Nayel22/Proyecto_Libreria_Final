@@ -1,0 +1,123 @@
+﻿@{
+    ViewData["Title"] = "Mis Pedidos";
+
+    string GetEstadoColorClass(string estado)
+    {
+        return estado switch
+        {
+            "En Proceso" => "bg-info text-white",
+            "Enviado" => "bg-warning text-dark",
+            "Entregado" => "bg-success text-white",
+            "Cancelado" => "bg-danger text-white",
+            _ => "bg-secondary text-white"
+        };
+    }
+
+    string GetEstadoBadgeClass(string estado)
+    {
+        return estado switch
+        {
+            "En Proceso" => "bg-info",
+            "Enviado" => "bg-warning text-dark",
+            "Entregado" => "bg-success",
+            "Cancelado" => "bg-danger",
+            _ => "bg-secondary"
+        };
+    }
+
+    string GetEstadoDescripcion(string estado)
+    {
+        return estado switch
+        {
+            "En Proceso" => "<i class='fas fa-clock'></i> Su pedido está siendo procesado",
+            "Enviado" => "<i class='fas fa-truck'></i> Su pedido está en camino",
+            "Entregado" => "<i class='fas fa-check-circle'></i> Su pedido ha sido entregado",
+            "Cancelado" => "<i class='fas fa-times-circle'></i> Su pedido ha sido cancelado",
+            _ => ""
+        };
+    }
+}
+
+<h2 class="mb-4">
+    <i class="fas fa-box"></i> Mis Pedidos
+</h2>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Mensaje"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (Model != null && Model.Count > 0)
+{
+    <div class="row">
+        @foreach (var pedido in Model)
+        {
+            <div class="col-md-12 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center @(GetEstadoColorClass(pedido.Estado))">
+                        <div>
+                            <h5 class="mb-0">
+                                <i class="fas fa-receipt"></i> Pedido #@pedido.PedidoID
+                            </h5>
+                            <small>@pedido.FechaPedido.ToString("dd/MM/yyyy HH:mm")</small>
+                        </div>
+                        <span class="badge @(GetEstadoBadgeClass(pedido.Estado)) fs-6">
+                            @pedido.Estado
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <p class="mb-2">
+                                    <i class="fas fa-map-marker-alt text-primary"></i>
+                                    <strong>Dirección de envío:</strong><br>
+                                    <span class="text-muted ms-4">@pedido.DireccionEnvio</span>
+                                </p>
+                                <p class="mb-0">
+                                    <i class="fas fa-shopping-bag text-success"></i>
+                                    <strong>Cantidad de artículos:</strong> @pedido.CantidadItems
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <h3 class="text-primary mb-3">₡@pedido.Total.ToString("N2")</h3>
+                                <a href="@Url.Action("Detalle", new { id = pedido.PedidoID })"
+                                   class="btn btn-outline-primary">
+                                    <i class="fas fa-eye"></i> Ver Detalle
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-light">
+                        @Html.Raw(GetEstadoDescripcion(pedido.Estado))
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-info text-center py-5">
+        <i class="fas fa-box-open fa-3x mb-3"></i>
+        <h4>No tiene pedidos registrados</h4>
+        <p>Cuando realice una compra, sus pedidos aparecerán aquí.</p>
+        <a href="@Url.Action("Index", "Libros")" class="btn btn-primary mt-3">
+            <i class="fas fa-shopping-cart"></i> Ir de Compras
+        </a>
+    </div>
+}
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+}

@@ -1,0 +1,204 @@
+﻿@using Microsoft.AspNetCore.Http
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Librería Online</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-primary border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <!-- MARCA-->
+                <span class="navbar-brand">
+                    <i class="fas fa-book-open"></i> Librería Online
+                </span>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <!-- MENÚ IZQUIERDO -->
+                    <ul class="navbar-nav flex-grow-1">
+                        <!-- INICIO -->
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="fas fa-home"></i> Inicio
+                            </a>
+                        </li>
+
+                        <!-- CATÁLOGO -->
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-area="" asp-controller="Libros" asp-action="Index">
+                                <i class="fas fa-book"></i> Catálogo
+                            </a>
+                        </li>
+
+                        <!-- BITÁCORA -->
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-controller="Bitacora" asp-action="Index">
+                                <i class="fas fa-history"></i> Bitácora
+                            </a>
+                        </li>
+
+                        <!-- SOLO ADMINISTRADOR -->
+                        @if (Context.Session.GetString("Rol") == "Administrador")
+                        {
+                            <!-- CLIENTES  -->
+                            <li class="nav-item">
+                                <a class="nav-link text-white" asp-area="" asp-controller="Clientes" asp-action="Index">
+                                    <i class="fas fa-users"></i> Clientes
+                                </a>
+                            </li>
+
+
+
+                            <!-- MENÚ ADMINISTRACIÓN -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-white" href="#" id="navbarDropdown"
+                                   role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-cog"></i> Administración
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Libros" asp-action="Crear">
+                                            <i class="fas fa-plus"></i> Agregar Libro
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Libros" asp-action="StockBajo">
+                                            <i class="fas fa-exclamation-circle"></i> Stock Bajo
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Pedidos" asp-action="Index">
+                                            <i class="fas fa-tasks"></i> Gestión de Pedidos
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+
+                    <!-- MENÚ DERECHO: CARRITO + USUARIO -->
+                    <ul class="navbar-nav">
+                        @if (Context.Session.GetString("Usuario") != null)
+                        {
+                            <!-- CARRITO -->
+                            <li class="nav-item">
+                                <a class="nav-link text-white position-relative"
+                                   asp-controller="Carrito" asp-action="Index" title="Ver Carrito">
+                                    <i class="fas fa-shopping-cart fa-lg"></i>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                          id="cart-count" style="display: none; font-size: 0.7rem;">
+                                        0
+                                    </span>
+                                </a>
+                            </li>
+
+                            <!-- USUARIO LOGUEADO -->
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-white" href="#" id="userDropdown"
+                                   role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-user"></i> @Context.Session.GetString("Usuario")
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                    <li>
+                                        <a class="dropdown-item" href="#">
+                                            <i class="fas fa-user-circle"></i> Mi Perfil
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Pedidos" asp-action="MisPedidos">
+                                            <i class="fas fa-box"></i> Mis Pedidos
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Autenticacion" asp-action="Logout">
+                                            <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <!-- INVITADO: LOGIN / REGISTRO -->
+                            <li class="nav-item">
+                                <a class="nav-link text-white" asp-controller="Autenticacion" asp-action="Login">
+                                    <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-white" asp-controller="Autenticacion" asp-action="Registrar">
+                                    <i class="fas fa-user-plus"></i> Registrarse
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2024 - Librería Online -
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @if (Context.Session.GetString("Usuario") != null)
+    {
+        <script>
+            // Función para actualizar el contador del carrito
+            function actualizarContadorCarrito() {
+                $.ajax({
+                    url: '@Url.Action("ObtenerCantidadItems", "Carrito")',
+                    type: 'GET',
+                    success: function (response) {
+                        var badge = $('#cart-count');
+                        if (response.cantidad > 0) {
+                            badge.text(response.cantidad);
+                            badge.show();
+                        } else {
+                            badge.hide();
+                        }
+                    },
+                    error: function () {
+                        console.log('Error al obtener cantidad del carrito');
+                    }
+                });
+            }
+
+            // Actualizar contador al cargar la página
+            $(document).ready(function () {
+                actualizarContadorCarrito();
+
+                // Actualizar cada 30 segundos (opcional)
+                setInterval(actualizarContadorCarrito, 30000);
+            });
+        </script>
+    }
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

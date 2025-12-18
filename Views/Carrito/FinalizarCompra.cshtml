@@ -1,0 +1,112 @@
+﻿@{
+    ViewData["Title"] = "Finalizar Compra";
+}
+
+<h2 class="mb-4">
+    <i class="fas fa-check-circle"></i> Finalizar Compra
+</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row">
+    <!-- Formulario de Dirección -->
+    <div class="col-md-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-map-marker-alt"></i> Dirección de Envío</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-action="CrearPedido">
+                    <div class="mb-3">
+                        <label class="form-label">Dirección completa de envío *</label>
+                        <textarea name="direccionEnvio"
+                                  class="form-control"
+                                  rows="4"
+                                  required
+                                  placeholder="Ingrese su dirección completa de envío">@ViewBag.DireccionUsuario</textarea>
+                        <small class="text-muted">
+                            Incluya provincia, cantón, distrito y señas exactas
+                        </small>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Nota:</strong> Revise cuidadosamente su dirección antes de confirmar el pedido.
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="@Url.Action("Index")" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Volver al Carrito
+                        </a>
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-check"></i> Confirmar Pedido
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resumen del Pedido -->
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0"><i class="fas fa-receipt"></i> Resumen del Pedido</h5>
+            </div>
+            <div class="card-body">
+                @if (ViewBag.Carrito != null)
+                {
+                    <ul class="list-group list-group-flush mb-3">
+                        @foreach (var item in ViewBag.Carrito)
+                        {
+                            <li class="list-group-item d-flex justify-content-between">
+                                <div>
+                                    <strong>@item.Titulo</strong><br>
+                                    <small class="text-muted">@item.Autor</small><br>
+                                    <small>Cantidad: @item.Cantidad x ₡@item.Precio.ToString("N2")</small>
+                                </div>
+                                <div class="text-end">
+                                    <strong>₡@item.Subtotal.ToString("N2")</strong>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <strong>₡@ViewBag.Total.ToString("N2")</strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Envío:</span>
+                        <strong class="text-success">GRATIS</strong>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between">
+                        <h5>Total:</h5>
+                        <h4 class="text-primary">₡@ViewBag.Total.ToString("N2")</h4>
+                    </div>
+
+                    <div class="alert alert-success mt-3">
+                        <i class="fas fa-truck"></i>
+                        <strong>Envío Gratis</strong> en compras superiores a ₡10,000
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+}

@@ -1,0 +1,94 @@
+﻿@using Microsoft.AspNetCore.Http
+@{
+    ViewData["Title"] = "Inicio";
+    var nombreUsuario = Context.Session.GetString("NombreUsuario") ?? "Lector";
+}
+
+<div class="container mt-5">
+
+    <!-- HERO PRINCIPAL -->
+    <div class="row align-items-center home-hero p-4 rounded-3 shadow-sm mb-5">
+        <div class="col-md-7">
+            <h1 class="display-5 fw-bold mb-3">
+                Bienvenido, @nombreUsuario 👋
+            </h1>
+            <p class="lead mb-4">
+                Explora nuestra librería en línea, descubre tus próximos libros favoritos
+                y gestiona tus compras de forma rápida y segura.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Libros" asp-action="Index" class="btn btn-light btn-lg">
+                    <i class="fas fa-book-open"></i> Ver catálogo
+                </a>
+                <a asp-controller="Carrito" asp-action="Index" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-shopping-cart"></i> Mi carrito
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-5 d-none d-md-block text-center">
+            <i class="fas fa-books home-hero-icon"></i>
+        </div>
+    </div>
+
+    <!-- BENEFICIOS / FEATURES -->
+    <div class="row text-center mb-5">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <i class="fas fa-truck fa-2x text-primary mb-3"></i>
+                    <h5 class="card-title">Entrega rápida</h5>
+                    <p class="card-text">
+                        Gestiona tus pedidos en línea y recibe tus libros en el menor tiempo posible.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <i class="fas fa-tags fa-2x text-primary mb-3"></i>
+                    <h5 class="card-title">Promociones y ofertas</h5>
+                    <p class="card-text">
+                        Controla fácilmente precios, stock y promociones desde el panel de administración.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body">
+                    <i class="fas fa-shield-alt fa-2x text-primary mb-3"></i>
+                    <h5 class="card-title">Compras seguras</h5>
+                    <p class="card-text">
+                        Usuarios autenticados, perfiles y bitácora de cambios para mayor seguridad.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACCESOS RÁPIDOS -->
+    <div class="home-quick-links p-4 rounded-3 shadow-sm mb-5">
+        <h4 class="mb-3"><i class="fas fa-bolt"></i> Accesos rápidos</h4>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Libros" asp-action="Index" class="btn btn-primary">
+                <i class="fas fa-book"></i> Catálogo de libros
+            </a>
+            <a asp-controller="Bitacora" asp-action="Index" class="btn btn-outline-primary">
+                <i class="fas fa-history"></i> Bitácora
+            </a>
+            <a asp-controller="Libros" asp-action="StockBajo" class="btn btn-outline-warning">
+                <i class="fas fa-exclamation-triangle"></i> Stock bajo
+            </a>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+}

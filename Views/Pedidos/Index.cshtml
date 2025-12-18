@@ -1,0 +1,210 @@
+﻿@model List<dynamic>
+
+@{
+    ViewData["Title"] = "Gestión de Pedidos";
+}
+
+<h2 class="mb-4">
+    <i class="fas fa-tasks"></i> Gestión de Pedidos
+</h2>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Estado</label>
+                <select name="estado" class="form-select">
+                    <option value="">Todos los estados</option>
+                    <option value="En Proceso" selected="@(ViewBag.EstadoFiltro == "En Proceso")">En Proceso</option>
+                    <option value="Enviado" selected="@(ViewBag.EstadoFiltro == "Enviado")">Enviado</option>
+                    <option value="Entregado" selected="@(ViewBag.EstadoFiltro == "Entregado")">Entregado</option>
+                    <option value="Cancelado" selected="@(ViewBag.EstadoFiltro == "Cancelado")">Cancelado</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Fecha Inicio</label>
+                <input type="date" name="fechaInicio" class="form-control" value="@Context.Request.Query["fechaInicio"]">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Fecha Fin</label>
+                <input type="date" name="fechaFin" class="form-control" value="@Context.Request.Query["fechaFin"]">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-filter"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model != null && Model.Count > 0)
+{
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Usuario</th>
+                            <th class="text-center">Items</th>
+                            <th class="text-end">Total</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var pedido in Model)
+                        {
+                            <tr id="pedido-@pedido.PedidoID">
+                                <td><strong>#@pedido.PedidoID</strong></td>
+                                <td>@pedido.FechaPedido.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@pedido.Cliente</td>
+                                <td><small class="text-muted">@pedido.NombreUsuario</small></td>
+                                <td class="text-center">@pedido.CantidadItems</td>
+                                <td class="text-end"><strong>₡@pedido.Total.ToString("N2")</strong></td>
+                                <td>
+                                    <select class="form-select form-select-sm estado-select"
+                                            data-pedido-id="@pedido.PedidoID"
+                                            style="width: 150px;">
+                                        <option value="En Proceso" selected="@(pedido.Estado == "En Proceso")">En Proceso</option>
+                                        <option value="Enviado" selected="@(pedido.Estado == "Enviado")">Enviado</option>
+                                        <option value="Entregado" selected="@(pedido.Estado == "Entregado")">Entregado</option>
+                                        <option value="Cancelado" selected="@(pedido.Estado == "Cancelado")">Cancelado</option>
+                                    </select>
+                                </td>
+                                <td class="text-center">
+                                    <a href="@Url.Action("Detalle", new { id = pedido.PedidoID })"
+                                       class="btn btn-sm btn-info"
+                                       title="Ver Detalle">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="row mt-4">
+        @{
+            int enProceso = 0;
+            int enviados = 0;
+            int entregados = 0;
+            decimal totalVentas = 0;
+
+            foreach (var p in Model)
+            {
+                if (p.Estado == "En Proceso") enProceso++;
+                if (p.Estado == "Enviado") enviados++;
+                if (p.Estado == "Entregado") entregados++;
+                totalVentas += p.Total;
+            }
+        }
+
+        <div class="col-md-3">
+            <div class="card text-center bg-info text-white">
+                <div class="card-body">
+                    <h3>@enProceso</h3>
+                    <p class="mb-0">En Proceso</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-warning text-dark">
+                <div class="card-body">
+                    <h3>@enviados</h3>
+                    <p class="mb-0">Enviados</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-success text-white">
+                <div class="card-body">
+                    <h3>@entregados</h3>
+                    <p class="mb-0">Entregados</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-primary text-white">
+                <div class="card-body">
+                    <h3>₡@totalVentas.ToString("N0")</h3>
+                    <p class="mb-0">Total Ventas</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info text-center">
+        <i class="fas fa-info-circle"></i>
+        No se encontraron pedidos con los criterios seleccionados.
+    </div>
+}
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <script>
+        $(document).ready(function() {
+            // Cambiar estado del pedido
+            $('.estado-select').change(function() {
+                var pedidoId = $(this).data('pedido-id');
+                var nuevoEstado = $(this).val();
+                var selectElement = $(this);
+
+                if (confirm('¿Está seguro de cambiar el estado de este pedido?')) {
+                    $.ajax({
+                        url: '@Url.Action("ActualizarEstado")',
+                        type: 'POST',
+                        data: {
+                            pedidoId: pedidoId,
+                            nuevoEstado: nuevoEstado
+                        },
+                        success: function(response) {
+                            if (response.success) {
+                                // Cambiar color de la fila según el estado
+                                var row = $('#pedido-' + pedidoId);
+                                row.removeClass('table-info table-warning table-success table-danger');
+
+                                switch(nuevoEstado) {
+                                    case 'En Proceso':
+                                        row.addClass('table-info');
+                                        break;
+                                    case 'Enviado':
+                                        row.addClass('table-warning');
+                                        break;
+                                    case 'Entregado':
+                                        row.addClass('table-success');
+                                        break;
+                                    case 'Cancelado':
+                                        row.addClass('table-danger');
+                                        break;
+                                }
+
+                                // Mostrar mensaje de éxito
+                                alert('Estado actualizado correctamente');
+                            } else {
+                                alert('Error: ' + response.message);
+                            }
+                        },
+                        error: function() {
+                            alert('Error al actualizar el estado');
+                        }
+                    });
+                } else {
+                    // Revertir el cambio si el usuario cancela
+                    selectElement.val(selectElement.find('option[selected]').val());
+                }
+            });
+        });
+    </script>
+}

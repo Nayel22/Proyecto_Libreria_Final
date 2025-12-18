@@ -1,0 +1,417 @@
+/* ===========================
+   Variables de diseño
+   =========================== */
+:root {
+    --primary: #1f4ba8;
+    --primary-light: #4f7cff;
+    --primary-dark: #152f6a;
+    --accent: #f5b301;
+    --danger: #e55353;
+    --bg-soft: #f4f6fb;
+    --card-radius: 18px;
+    --transition-fast: 0.2s ease;
+    --transition-med: 0.3s ease;
+}
+
+/* ===========================
+   Fondo general animado
+   =========================== */
+body {
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
+    background: radial-gradient(circle at top left, #eef2ff 0, #f7f9ff 40%, #edf7ff 70%, #f9f9ff 100%);
+    background-size: 200% 200%;
+    animation: bgMove 18s ease-in-out infinite;
+    color: #212529;
+    min-height: 100vh;
+}
+
+@keyframes bgMove {
+    0% {
+        background-position: 0% 0%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 0%;
+    }
+}
+
+/* Contenedor principal */
+.container {
+    max-width: 1200px;
+}
+
+/* ===========================
+   NAVBAR
+   =========================== */
+.navbar {
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+    background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+    backdrop-filter: blur(12px);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: transform var(--transition-fast), color var(--transition-fast);
+}
+
+    .navbar-brand i {
+        font-size: 1.2rem;
+    }
+
+    .navbar-brand:hover {
+        transform: translateY(-1px);
+        color: #fffbdf;
+    }
+
+.nav-link {
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: color var(--transition-fast), transform var(--transition-fast), background-color var(--transition-fast);
+    border-radius: 999px;
+    padding-inline: .85rem !important;
+}
+
+    .nav-link:hover {
+        color: #fffbdf !important;
+        background-color: rgba(255, 255, 255, 0.08);
+        transform: translateY(-1px);
+    }
+
+/* Item activo aproximado */
+.navbar-nav .nav-link.active,
+.navbar-nav .nav-link[aria-current="page"] {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #fff !important;
+}
+
+/* Carrito en navbar */
+.navbar .fa-shopping-cart {
+    font-size: 1.2rem;
+}
+
+#cart-count {
+    font-size: 0.7rem;
+    animation: cartPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes cartPulse {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.15);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* ===========================
+   FOOTER
+   =========================== */
+.footer {
+    background-color: #f1f3fb;
+    font-size: 0.9rem;
+}
+
+/* ===========================
+   HOME / HERO
+   =========================== */
+
+/* Contenedor del hero (Home/Index) */
+.hero-wrapper {
+    margin-top: 2.5rem;
+    margin-bottom: 2rem;
+}
+
+/* Card principal del hero */
+.hero-card {
+    border-radius: 24px;
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #fff;
+    padding: 32px 36px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 18px 45px rgba(16, 35, 80, 0.55);
+    animation: fadeInUp 0.6s ease-out both;
+}
+
+    /* Luz de fondo decorativa */
+    .hero-card::after {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.25), transparent 70%);
+        right: -60px;
+        top: -80px;
+        opacity: 0.8;
+    }
+
+/* Título principal */
+.hero-title {
+    font-size: 2.1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+/* Emoji / icono con movimiento */
+.hero-emoji {
+    display: inline-block;
+    animation: floatEmoji 2.3s ease-in-out infinite;
+}
+
+/* Texto del hero */
+.hero-text {
+    max-width: 540px;
+    font-size: 0.98rem;
+    opacity: 0.95;
+}
+
+/* Botones del hero */
+.hero-actions .btn {
+    border-radius: 999px;
+    padding-inline: 1.4rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+.hero-actions .btn-primary {
+    background: linear-gradient(135deg, #ffd34d, #ffb400);
+    border: none;
+    color: #663c00;
+}
+
+    .hero-actions .btn-primary:hover {
+        filter: brightness(1.05);
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+    }
+
+.hero-actions .btn-outline-light:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Tarjetas de características (entrega rápida, promociones, etc.) */
+.feature-card {
+    border-radius: var(--card-radius);
+    border: none;
+    background-color: #ffffff;
+    box-shadow: 0 10px 25px rgba(25, 42, 86, 0.12);
+    transition: transform var(--transition-med), box-shadow var(--transition-med), translate var(--transition-med);
+    animation: fadeInUp 0.6s ease-out both;
+}
+
+    .feature-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 18px 40px rgba(25, 42, 86, 0.22);
+    }
+
+.feature-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(31, 75, 168, 0.08);
+    color: var(--primary);
+    margin-bottom: 0.75rem;
+    font-size: 1.25rem;
+}
+
+/* Accesos rápidos */
+.quick-access-card {
+    border-radius: var(--card-radius);
+    border: none;
+    background-color: #ffffff;
+    box-shadow: 0 6px 18px rgba(25, 42, 86, 0.12);
+}
+
+    .quick-access-card .btn {
+        border-radius: 999px;
+    }
+
+/* ===========================
+   CATÁLOGO DE LIBROS
+   =========================== */
+
+.libros-filtros-card {
+    border-radius: var(--card-radius);
+    border: none;
+    box-shadow: 0 10px 25px rgba(25, 42, 86, 0.12);
+    background-color: #ffffff;
+}
+
+.libro-card {
+    border-radius: var(--card-radius);
+    border: none;
+    overflow: hidden;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
+    transition: transform var(--transition-med), box-shadow var(--transition-med);
+    background-color: #ffffff;
+    position: relative;
+}
+
+    .libro-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+    }
+
+/* Pequeña sombra de la portada */
+.libro-img-wrapper {
+    display: flex;
+    justify-content: center;
+    padding-top: 12px;
+}
+
+.libro-img {
+    max-height: 180px;
+    width: auto;
+    border-radius: 8px;
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.35);
+}
+
+/* Badges de categoría/estado */
+.badge-libro {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Precio destacado */
+.libro-precio {
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+/* Botón de agregar al carrito en cards */
+.btn-add-cart {
+    border-radius: 999px;
+    font-weight: 600;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+    .btn-add-cart:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(31, 75, 168, 0.35);
+    }
+
+/* ===========================
+   CARRITO
+   =========================== */
+
+.libro-thumb {
+    width: 50px;
+    height: auto;
+    border-radius: 6px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+}
+
+.table-hover tbody tr:hover {
+    background-color: #eef3ff;
+}
+
+.btn-outline-secondary.btn-cantidad {
+    border-radius: 50%;
+}
+
+/* ===========================
+   BITÁCORA & TABLAS ADMIN
+   =========================== */
+
+.card-admin {
+    border-radius: var(--card-radius);
+    border: none;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+}
+
+/* Encabezado de tablas admin */
+.table-admin thead {
+    background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+    color: #fff;
+}
+
+    .table-admin thead th {
+        border: none;
+    }
+
+/* Hover filas admin */
+.table-admin tbody tr:hover {
+    background-color: #eef3ff;
+}
+
+/* ===========================
+   BOTONES GENERALES
+   =========================== */
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    border: none;
+}
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, var(--primary-light), var(--primary));
+    }
+
+.btn-success {
+    background: linear-gradient(135deg, #00b894, #00d1a3);
+    border: none;
+}
+
+    .btn-success:hover {
+        filter: brightness(1.04);
+    }
+
+.btn-danger {
+    background: linear-gradient(135deg, #ff7675, #d63031);
+    border: none;
+}
+
+/* ===========================
+   ANIMACIONES GENERALES
+   =========================== */
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes floatEmoji {
+    0% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-5px);
+    }
+
+    100% {
+        transform: translateY(0);
+    }
+}
+
+/* Aplicar animación suave a elementos que usen esta clase */
+.fade-in {
+    animation: fadeInUp 0.5s ease-out both;
+}
